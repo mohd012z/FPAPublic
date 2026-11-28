@@ -76,7 +76,7 @@ fpa.signing.password=your-password
 
 ### 未配置签名时使用内置调试签名
 
-当没有提供完整的 `keystore`、`alias`、`password` 时，打包任务会自动改用仓库内置的调试签名：
+仅当 `keystore`、`alias`、`password` 均未配置时，打包任务才会使用仓库内置的调试签名。部分配置或无效配置会导致构建失败，不会回退到调试签名：
 
 - 文件：`gradle/fpa_debug.keystore`
 - 别名：`androiddebugkey`
