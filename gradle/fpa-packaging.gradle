@@ -486,28 +486,33 @@ tasks.register('packageFpaRelease') {
         }
 
         signedApk.parentFile.mkdirs()
-        Files.deleteIfExists(signedApk.toPath())
-        execFpaCommand([
-                fpaJavaExecutable,
-                '-jar', tools.apksigner.absolutePath,
-                'sign',
-                '--ks', signing.keystore.absolutePath,
-                '--ks-key-alias', signing.alias,
-                '--ks-pass', "pass:${signing.password}",
-                '--v1-signing-enabled', 'false',
-                '--v2-signing-enabled', 'true',
-                '--v3-signing-enabled', 'true',
-                '--v4-signing-enabled', 'false',
-                '--in', unsignedApk.absolutePath,
-                '--out', signedApk.absolutePath
-        ])
-        execFpaCommand([
-                fpaJavaExecutable,
-                '-jar', tools.apksigner.absolutePath,
-                'verify',
-                '--verbose',
-                signedApk.absolutePath
-        ])
+        def temporarySigned = Files.createTempFile(signedApk.parentFile.toPath(), '.fpa-signed-', '.apk')
+        try {
+            execFpaCommand([
+                    fpaJavaExecutable,
+                    '-jar', tools.apksigner.absolutePath,
+                    'sign',
+                    '--ks', signing.keystore.absolutePath,
+                    '--ks-key-alias', signing.alias,
+                    '--ks-pass', "pass:${signing.password}",
+                    '--v1-signing-enabled', 'false',
+                    '--v2-signing-enabled', 'true',
+                    '--v3-signing-enabled', 'true',
+                    '--v4-signing-enabled', 'false',
+                    '--in', unsignedApk.absolutePath,
+                    '--out', temporarySigned.toString()
+            ])
+            execFpaCommand([
+                    fpaJavaExecutable,
+                    '-jar', tools.apksigner.absolutePath,
+                    'verify',
+                    '--verbose',
+                    temporarySigned.toString()
+            ])
+            Files.move(temporarySigned, signedApk.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(temporarySigned)
+        }
         logger.lifecycle("FPA signed APK 已生成: ${signedApk}")
     }
 }
