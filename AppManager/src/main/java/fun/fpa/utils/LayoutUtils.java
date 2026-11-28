@@ -76,8 +76,7 @@ public class LayoutUtils {
             return root;
         }
 
-        View v = (View) root.getParent();
-        if (v instanceof ViewGroup) {
+        if (root.getParent() instanceof ViewGroup v) {
             return findParentViewByClass(v, clz);
         }
         return null;
