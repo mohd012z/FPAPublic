@@ -201,6 +201,11 @@ public class MainActivity extends AppCompatActivity {
         help.setText("Help & readiness");
         binding.headPanel.addView(help);
         help.setOnClickListener(v -> showReadinessHelp());
+        TextView edition = new TextView(this);
+        edition.setText("PAKMONO Edition | Authorized testing only");
+        edition.setTextColor(Color.rgb(0, 180, 170));
+        edition.setTextSize(14);
+        binding.headPanel.addView(edition);
         showDebugBuildNotice();
     }
 
