@@ -501,21 +501,8 @@ public class MainActivity extends AppCompatActivity {
 
     /** Draw the project safety notice. */
     public class WatermarkView extends View {
-        private static final long WATERMARK_SWITCH_INTERVAL_MS = 3000L;
-        private final String[] watermarks = {
-                "For authorized security testing only. Unlawful use is prohibited."
-        };
-        private final Handler handler = new Handler(Looper.getMainLooper());
-        private final Runnable switchWatermarkRunnable = new Runnable() {
-            @Override
-            public void run() {
-                watermarkIndex = (watermarkIndex + 1) % watermarks.length;
-                invalidate();
-                handler.postDelayed(this, WATERMARK_SWITCH_INTERVAL_MS);
-            }
-        };
+        private static final String NOTICE = "For authorized security testing only. Unlawful use is prohibited.";
         private Paint paint;
-        private int watermarkIndex = 0;
 
         /** Initialize the watermark view. */
         public WatermarkView(Context context) {
@@ -539,19 +526,6 @@ public class MainActivity extends AppCompatActivity {
             paint.setTextAlign(Paint.Align.LEFT);
         }
 
-        @Override
-        protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            handler.removeCallbacks(switchWatermarkRunnable);
-            handler.postDelayed(switchWatermarkRunnable, WATERMARK_SWITCH_INTERVAL_MS);
-        }
-
-        @Override
-        protected void onDetachedFromWindow() {
-            handler.removeCallbacks(switchWatermarkRunnable);
-            super.onDetachedFromWindow();
-        }
-
         /** Draw the repeated notice across the background. */
         @Override
         protected void onDraw(Canvas canvas) {
@@ -564,7 +538,7 @@ public class MainActivity extends AppCompatActivity {
 
             // Measure the text
             Rect textBounds = new Rect();
-            String watermark = watermarks[watermarkIndex];
+            String watermark = NOTICE;
             paint.getTextBounds(watermark, 0, watermark.length(), textBounds);
             int textWidth = textBounds.width();
             int textHeight = textBounds.height();
