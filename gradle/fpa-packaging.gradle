@@ -414,7 +414,7 @@ tasks.register('cleanFpaPackaging', Delete) {
 tasks.register('packageFpaReleaseUnsigned') {
     group = 'build'
     description = 'Packages the final unsigned FPA release APK from the built module artifacts.'
-    dependsOn(tasks.named('buildFpaReleaseArtifacts'), tasks.named('cleanFpaPackaging'))
+    dependsOn(tasks.named('buildFpaReleaseArtifacts'))
     outputs.file(provider { getFpaOutputFiles().unsigned })
     outputs.upToDateWhen { false }
     doLast {
