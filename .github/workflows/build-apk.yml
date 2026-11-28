@@ -81,7 +81,6 @@ jobs:
 
       - name: Verify packaging
         if: always()
-        continue-on-error: true
         run: ./gradlew verifyFpaPackaging -PfpaCmakeVersion=3.30.5 -PfpaZipalign="$FPA_ZIPALIGN" -Pandroid.suppressUnsupportedCompileSdk=36 --no-daemon
 
       - name: Inspect output
@@ -97,7 +96,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
