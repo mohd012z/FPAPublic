@@ -372,15 +372,22 @@ ext.buildFpaUnsignedApk = {
         apkOutput.close()
     }
 
-    execFpaCommand([
-            tools.zipalign.absolutePath,
-            '-v',
-            '-f',
-            '-p',
-            '4',
-            packagedApk.absolutePath,
-            outputs.unsigned.absolutePath
-    ])
+    def temporaryOutput = Files.createTempFile(outputs.unsigned.parentFile.toPath(), '.fpa-unsigned-', '.apk')
+    try {
+        execFpaCommand([
+                tools.zipalign.absolutePath,
+                '-v',
+                '-f',
+                '-p',
+                '4',
+                packagedApk.absolutePath,
+                temporaryOutput.toString()
+        ])
+        Files.move(temporaryOutput, outputs.unsigned.toPath(),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temporaryOutput)
+    }
 
     return outputs.unsigned
 }
@@ -418,8 +425,6 @@ tasks.register('packageFpaReleaseUnsigned') {
     outputs.file(provider { getFpaOutputFiles().unsigned })
     outputs.upToDateWhen { false }
     doLast {
-        File unsignedOutput = getFpaOutputFiles().unsigned
-        Files.deleteIfExists(unsignedOutput.toPath())
         File unsignedApk = buildFpaUnsignedApk()
         logger.lifecycle("FPA unsigned APK 已生成: ${unsignedApk}")
     }
