@@ -18,7 +18,7 @@
 
 ### 生成签名 APK
 
-仓库不附带任何签名密钥与本地配置，请自行准备 keystore：
+正式发布请自行准备 keystore。仓库内置的调试签名仅供测试；仅在未配置任何自定义签名属性时使用，部分或无效配置会导致构建失败：
 
 ```powershell
 .\gradlew.bat packageFpaRelease -PfpaKeystore=<path-to-keystore> -PfpaKeyAlias=<alias> -PfpaKeyPassword=<password>
@@ -30,7 +30,7 @@
 
 ### 可选属性
 
-- `-Pfpa.signing.keystore=...` 或 `-PfpaKeystore=...`（必填，无默认值）
+- `-Pfpa.signing.keystore=...` 或 `-PfpaKeystore=...`（自定义签名时必填）
 - `-Pfpa.output.signed=...` 或 `-PfpaOutput=...`
 - `-Pfpa.output.unsigned=...` 或 `-PfpaUnsignedOutput=...`
 - `-Pfpa.tools.d8=...` 或 `-PfpaD8=...`
