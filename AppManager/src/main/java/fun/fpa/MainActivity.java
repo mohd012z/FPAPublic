@@ -542,6 +542,7 @@ public class MainActivity extends AppCompatActivity {
             paint.getTextBounds(watermark, 0, watermark.length(), textBounds);
             int textWidth = textBounds.width();
             int textHeight = textBounds.height();
+            if (textWidth <= 0 || textHeight <= 0) return;
 
             // Draw the notice at regular intervals
             for (float y = 0; y < height; y += textHeight * 4) {
