@@ -207,12 +207,34 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, RepoAct.class));
         });
 
+        android.widget.Button help = new android.widget.Button(this);
+        help.setText("Help & readiness");
+        binding.headPanel.addView(help);
+        help.setOnClickListener(v -> showReadinessHelp());
         showDebugBuildNotice();
     }
 
     /**
      * 当当前 APK 由内置调试签名签发时，提示这是调试版本。
      */
+    private void showReadinessHelp() {
+        String next;
+        if (!ShizukuHelper.isEnabled()) {
+            next = "Shizuku is inactive. Check its status if you need service-dependent features.";
+        } else if (!ShizukuHelper.hasPermission()) {
+            next = "Shizuku permission is not granted. Review whether the feature you need requires it.";
+        } else if (DaemonServiceController.getCachedRemoteService() == null) {
+            next = "UserService is disconnected. Review the service status.";
+        } else {
+            next = "Service connected. Review logs and use only authorized test applications.";
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Help & readiness")
+                .setMessage(next + "\n\nUse the home screen to review installed test applications. Check logs when troubleshooting. Keep backups and verify APK signatures before installation.")
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     private void showDebugBuildNotice() {
         if (!BuildConfig.FPA_DEBUG_SIGNING) {
             return;
@@ -226,9 +248,9 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         new MaterialAlertDialogBuilder(this)
-                .setTitle("调试版本")
-                .setMessage("当前 FPA 使用内置调试签名，仅供测试使用，请勿用于正式发布。")
-                .setPositiveButton("我知道了", null)
+                .setTitle("Debug build")
+                .setMessage("FPA uses a built-in debug signature. For testing only; do not distribute as a production release.")
+                .setPositiveButton("Understood", null)
                 .show();
     }
 
@@ -504,7 +526,7 @@ public class MainActivity extends AppCompatActivity {
             case PatchConfig.HOOK_CORE_LSPLANT -> "LSPlant";
             case PatchConfig.HOOK_CORE_PINE -> "Pine";
             case PatchConfig.HOOK_CORE_LSPLANT_NOINLINE -> "LSPlantNoInline";
-            default -> "未知";
+            default -> "Unknown";
         };
     }
 
@@ -514,7 +536,7 @@ public class MainActivity extends AppCompatActivity {
     public class WatermarkView extends View {
         private static final long WATERMARK_SWITCH_INTERVAL_MS = 3000L;
         private final String[] watermarks = {
-                "仅供安全测试使用,禁止用于违法违规用途"
+                "For authorized security testing only. Unlawful use is prohibited."
         };
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final Runnable switchWatermarkRunnable = new Runnable() {
