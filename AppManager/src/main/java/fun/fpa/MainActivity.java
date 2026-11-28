@@ -64,18 +64,14 @@ import fun.fpa.databinding.ActivityMainBinding;
 import fun.fpa.databinding.ApplistItemBinding;
 import rikka.shizuku.Shizuku;
 
-/**
- * 应用主页面，负责展示已处理应用、Shizuku 状态以及常用入口操作。
- */
+/** Main screen for processed applications, service status and common actions. */
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     LinearLayout app_list;
     TextView tv_shizuku_status;
 
     private final ServiceConnection shizukuServiceConnection = new ServiceConnection() {
-        /**
-         * 在用户服务连接成功后缓存远端服务，并刷新页面上的连接状态。
-         */
+        /** Cache the connected remote service and refresh its status. */
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
             if (service != null && service.pingBinder()) {
@@ -93,9 +89,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        /**
-         * 在用户服务断开后清理缓存，并尝试重新建立后台连接。
-         */
+        /** Clear the disconnected service and request reconnection. */
         @Override
         public void onServiceDisconnected(ComponentName name) {
             FPAApp.service = null;
@@ -108,17 +102,13 @@ public class MainActivity extends AppCompatActivity {
         }
     };
     static Runnable onAppListChanged = null;
-    /**
-     * 通知主页面重新加载已处理应用列表。
-     */
+    /** Request a refresh of the application list. */
     public static void callOnAppListChanged(){
         if(onAppListChanged != null){
             new Handler(Looper.getMainLooper()).post(onAppListChanged);
         }
     }
-    /**
-     * 初始化主页面布局、入口按钮以及 Shizuku 相关状态。
-     */
+    /** Initialize the home layout and service status. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -214,9 +204,7 @@ public class MainActivity extends AppCompatActivity {
         showDebugBuildNotice();
     }
 
-    /**
-     * 当当前 APK 由内置调试签名签发时，提示这是调试版本。
-     */
+    /** Warn when the APK uses built-in debug signing. */
     private void showReadinessHelp() {
         String next;
         if (!ShizukuHelper.isEnabled()) {
@@ -254,9 +242,7 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * 页面回到前台时刷新用户管理按钮和作用域同步状态。
-     */
+    /** Refresh user management and scope synchronization on resume. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -266,17 +252,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * 绑定 Shizuku 用户服务，建立与守护进程的通信通道。
-     */
+    /** Bind the Shizuku user service. */
     private void createBindShizukuService() {
         Shizuku.UserServiceArgs args = DaemonServiceController.createUserServiceArgs();
         Shizuku.bindUserService(args, shizukuServiceConnection);
     }
 
-    /**
-     * 响应状态徽标点击，按当前状态提示授权、重连或查看版本信息。
-     */
+    /** Handle service badge clicks according to readiness. */
     private void onShizukuStatusBadgeClick() {
         if (!ShizukuHelper.isEnabled()) {
             Toast.makeText(this, R.string.shizuku_disabled, Toast.LENGTH_SHORT).show();
@@ -293,9 +275,7 @@ public class MainActivity extends AppCompatActivity {
         showUserServiceVersionDialog();
     }
 
-    /**
-     * 展示本地与远端用户服务的版本信息，并允许手动重启服务。
-     */
+    /** Display local and remote service version information. */
     private void showUserServiceVersionDialog() {
         String remoteNonce = null;
         try {
@@ -335,9 +315,7 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * 重新拉起 Shizuku 用户服务，处理版本不一致或连接异常的情况。
-     */
+    /** Restart the user service to recover from connection issues. */
     private void restartShizukuUserService() {
         Shizuku.UserServiceArgs args = DaemonServiceController.createUserServiceArgs();
         try {
@@ -359,9 +337,7 @@ public class MainActivity extends AppCompatActivity {
         }, 400L);
     }
 
-    /**
-     * 在缺少全部文件访问权限时，引导用户前往系统设置授权。
-     */
+    /** Explain missing all-files access permission. */
     private void ensureAllFilesAccessPermission() {
         if (Environment.isExternalStorageManager()) {
             return;
@@ -375,9 +351,7 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * 打开应用对应的“所有文件访问权限”设置页，必要时回退到通用设置页。
-     */
+    /** Open the relevant system permission settings. */
     private void openAllFilesAccessSettings() {
         Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
         intent.setData(Uri.parse("package:" + getPackageName()));
@@ -391,9 +365,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * 根据连接状态刷新 Shizuku 状态徽标的文字和样式。
-     */
+    /** Refresh the service status badge. */
     private void updateShizukuStatus(boolean enabled) {
         if (tv_shizuku_status == null) {
             return;
@@ -411,9 +383,7 @@ public class MainActivity extends AppCompatActivity {
         tv_shizuku_status.setBackgroundTintList(ColorStateList.valueOf(backgroundColor));
     }
 
-    /**
-     * 根据当前用户、授权状态和服务连接情况决定是否显示用户管理入口。
-     */
+    /** Update user management visibility according to readiness. */
     private void updateUserManageButtonVisibility() {
         View btnUserManage = binding.btnUserManage;
         if (btnUserManage == null) {
@@ -426,9 +396,7 @@ public class MainActivity extends AppCompatActivity {
         btnUserManage.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * 后台扫描已处理应用，并把对应作用域配置同步到本地文件。
-     */
+    /** Scan processed apps and synchronize their scope files. */
     private static void syncPatchedAppScopes(){
         new Thread(()->{
             var provider = IAppInfoProvider.checkAndGetProvider(FPAApp.appContext);
@@ -443,9 +411,7 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
-    /**
-     * 重新扫描并渲染已处理应用列表，同时补齐作用域与长按操作入口。
-     */
+    /** Reload processed applications and their action menus. */
     private void reloadPatchedAppList(){
         ProgressDialog pd = new ProgressDialog(this);
         pd.setMessage(getString(R.string.main_loading_app_list));
@@ -518,9 +484,7 @@ public class MainActivity extends AppCompatActivity {
         }).start();
     }
 
-    /**
-     * 将补丁配置中的 Hook Core 标识转换为可展示的名称。
-     */
+    /** Convert core identifiers into display names. */
     private String getHookCoreDesc(int hook_core) {
         return switch (hook_core) {
             case PatchConfig.HOOK_CORE_LSPLANT -> "LSPlant";
@@ -530,9 +494,7 @@ public class MainActivity extends AppCompatActivity {
         };
     }
 
-    /**
-     * 页面水印视图，用于在主界面平铺显示项目提示文案。
-     */
+    /** Draw the project safety notice. */
     public class WatermarkView extends View {
         private static final long WATERMARK_SWITCH_INTERVAL_MS = 3000L;
         private final String[] watermarks = {
@@ -550,25 +512,19 @@ public class MainActivity extends AppCompatActivity {
         private Paint paint;
         private int watermarkIndex = 0;
 
-        /**
-         * 创建水印视图并初始化默认画笔配置。
-         */
+        /** Initialize the watermark view. */
         public WatermarkView(Context context) {
             super(context);
             init();
         }
 
-        /**
-         * 从布局属性创建水印视图并初始化默认画笔配置。
-         */
+        /** Initialize the watermark view from XML. */
         public WatermarkView(Context context, AttributeSet attrs) {
             super(context, attrs);
             init();
         }
 
-        /**
-         * 初始化水印文本的颜色、字号、透明度和对齐方式。
-         */
+        /** Configure the watermark paint. */
         private void init() {
             paint = new Paint();
             paint.setColor(Color.GRAY);
@@ -591,37 +547,35 @@ public class MainActivity extends AppCompatActivity {
             super.onDetachedFromWindow();
         }
 
-        /**
-         * 以倾斜平铺的方式在整个页面背景上绘制水印。
-         */
+        /** Draw the repeated notice across the background. */
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             int width = getWidth();
             int height = getHeight();
 
-            // 设置斜角度数
-            float angle = -30; // 负值表示逆时针旋转
+            // Set the rotation angle
+            float angle = -30; // Negative values rotate counterclockwise
 
-            // 计算文本的宽度和高度
+            // Measure the text
             Rect textBounds = new Rect();
             String watermark = watermarks[watermarkIndex];
             paint.getTextBounds(watermark, 0, watermark.length(), textBounds);
             int textWidth = textBounds.width();
             int textHeight = textBounds.height();
 
-            // 以适当的间隔绘制水印
+            // Draw the notice at regular intervals
             for (float y = 0; y < height; y += textHeight * 4) {
                 for (float x = 0; x < width; x += (float) (textWidth * 1.1)) {
-                    // 保存当前状态
+                    // Save canvas state
                     canvas.save();
-                    // 移动到绘制点
+                    // Translate to the drawing point
                     canvas.translate(x, y);
-                    // 旋转画布
+                    // Rotate the canvas
                     canvas.rotate(angle);
-                    // 绘制水印
+                    // Draw the notice
                     canvas.drawText(watermark, 0, textHeight, paint);
-                    // 恢复画布状态
+                    // Restore canvas state
                     canvas.restore();
                 }
             }
