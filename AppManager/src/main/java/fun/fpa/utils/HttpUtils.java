@@ -20,7 +20,7 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * HttpUtils 工具类，负责通用辅助逻辑。
+ * HTTP request and download utility methods.
  */
 public class HttpUtils {
 
@@ -40,7 +40,7 @@ public class HttpUtils {
 
 
     /**
-     * 获取String相关信息。
+     * Retrieve a string response.
      */
     public static String getString(String url) throws IOException {
 
@@ -50,7 +50,7 @@ public class HttpUtils {
         }
     }
     /**
-     * 获取Bytes相关信息。
+     * Retrieve a byte response.
      */
     public static byte[] getBytes(String url) throws IOException{
         Request request = new Request.Builder().url(url).build();
@@ -59,7 +59,7 @@ public class HttpUtils {
         }
     }
     /**
-     * 处理post相关逻辑。
+     * Handle a POST request.
      */
     public static byte[] post(String url,  byte[] buffer) throws IOException{
         Request.Builder builder = new Request.Builder()
@@ -70,7 +70,7 @@ public class HttpUtils {
         }
     }
     /**
-     * 处理postJson相关逻辑。
+     * Handle a JSON POST request.
      */
     public static String postJson(String url, HashMap<String,String> header, String json) throws IOException{
         Request.Builder builder = new Request.Builder()
@@ -86,13 +86,13 @@ public class HttpUtils {
         }
     }
     /**
-     * 处理downloadLock相关逻辑。
+     * Handle a blocking download.
      */
     public static void downloadLock(String url, String localPath, HashMap<String, String> headers){
         FunLock lock = new FunLock();
         download(url, localPath, headers, new TaskWatcher() {
             /**
-             * 处理onStart相关回调。
+             * Handle the onStart callback.
              */
             @Override
             public void onStart(String url) {
@@ -100,7 +100,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onProgress相关回调。
+             * Handle the onProgress callback.
              */
             @Override
             public void onProgress(String url, long current, long total) {
@@ -108,7 +108,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onFailed相关回调。
+             * Handle the onFailed callback.
              */
             @Override
             public void onFailed(String url, String reason) {
@@ -116,7 +116,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onSuccess相关回调。
+             * Handle the onSuccess callback.
              */
             @Override
             public void onSuccess(String url) {
@@ -124,7 +124,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理taskNotify相关逻辑。
+             * Handle task notification.
              */
             @Override
             public void taskNotify() throws IOException {
@@ -134,13 +134,13 @@ public class HttpUtils {
         lock.tryLock(30 * 1000);
     }
     /**
-     * 处理downloadLock相关逻辑。
+     * Handle a blocking download.
      */
     public static void downloadLock(String url, String localPath, HashMap<String, String> headers, XAsyncCallVoid<String> failedCallback, XAsyncCallVoid<String> successCallback){
         FunLock lock = new FunLock();
         download(url, localPath, headers, new TaskWatcher() {
             /**
-             * 处理onStart相关回调。
+             * Handle the onStart callback.
              */
             @Override
             public void onStart(String url) {
@@ -148,7 +148,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onProgress相关回调。
+             * Handle the onProgress callback.
              */
             @Override
             public void onProgress(String url, long current, long total) {
@@ -156,7 +156,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onFailed相关回调。
+             * Handle the onFailed callback.
              */
             @Override
             public void onFailed(String url, String reason) {
@@ -165,7 +165,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onSuccess相关回调。
+             * Handle the onSuccess callback.
              */
             @Override
             public void onSuccess(String url) {
@@ -174,7 +174,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理taskNotify相关逻辑。
+             * Handle task notification.
              */
             @Override
             public void taskNotify() throws IOException {
@@ -184,19 +184,19 @@ public class HttpUtils {
         lock.tryLock(30 * 1000);
     }
     /**
-     * 处理download相关逻辑。
+     * Handle a download.
      */
     public static void download(String url, String localPath){
         download(url, localPath, null);
     }
     /**
-     * 处理download相关逻辑。
+     * Handle a download.
      */
     public static void download(String url, String localPath, HashMap<String,String> header){
         FunLock lock = new FunLock();
         download(url, localPath, header, new DefTaskWatcher(){
             /**
-             * 处理onSuccess相关回调。
+             * Handle the onSuccess callback.
              */
             @Override
             public void onSuccess(String url) {
@@ -205,7 +205,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onFailed相关回调。
+             * Handle the onFailed callback.
              */
             @Override
             public void onFailed(String url, String reason) {
@@ -216,7 +216,7 @@ public class HttpUtils {
         lock.tryLock(30000);
     }
     /**
-     * 处理download相关逻辑。
+     * Handle a download.
      */
     public static void download(String url, String localPath, HashMap<String,String> headers, TaskWatcher watcher){
         File parent = new File(localPath).getParentFile();
@@ -232,7 +232,7 @@ public class HttpUtils {
         Request request = builder.build();
         client.newCall(request).enqueue(new Callback() {
             /**
-             * 处理onFailure相关回调。
+             * Handle the onFailure callback.
              */
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
@@ -240,7 +240,7 @@ public class HttpUtils {
             }
 
             /**
-             * 处理onResponse相关回调。
+             * Handle the onResponse callback.
              */
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
@@ -266,7 +266,7 @@ public class HttpUtils {
         });
     }
     /**
-     * 获取Length相关信息。
+     * Retrieve the content length.
      */
     public static long getLength(String url) throws IOException {
         Request request = new Request.Builder().url(url).build();
@@ -275,38 +275,38 @@ public class HttpUtils {
         }
     }
     /**
-     * 定义TaskWatcher相关能力约束。
+     * Defines the task observer interface.
      */
     public interface TaskWatcher{
         /**
-         * 处理onStart相关回调。
+         * Handle the onStart callback.
          */
         void onStart(String url);
         /**
-         * 处理onProgress相关回调。
+         * Handle the onProgress callback.
          */
         void onProgress(String url, long current, long total);
         /**
-         * 处理onFailed相关回调。
+         * Handle the onFailed callback.
          */
         void onFailed(String url, String reason);
         /**
-         * 处理onSuccess相关回调。
+         * Handle the onSuccess callback.
          */
         void onSuccess(String url);
         /**
-         * 处理taskNotify相关逻辑。
+         * Handle task notification.
          */
         void taskNotify() throws IOException;
     }
 
     /**
-     * 负责DefTaskWatcher相关逻辑。
+     * Default task observer implementation.
      */
     public static class DefTaskWatcher implements TaskWatcher{
         public boolean interrupt;
         /**
-         * 处理onStart相关回调。
+         * Handle the onStart callback.
          */
         @Override
         public void onStart(String url) {
@@ -314,7 +314,7 @@ public class HttpUtils {
         }
 
         /**
-         * 处理onProgress相关回调。
+         * Handle the onProgress callback.
          */
         @Override
         public void onProgress(String url, long current, long total) {
@@ -322,7 +322,7 @@ public class HttpUtils {
         }
 
         /**
-         * 处理onFailed相关回调。
+         * Handle the onFailed callback.
          */
         @Override
         public void onFailed(String url, String reason) {
@@ -330,7 +330,7 @@ public class HttpUtils {
         }
 
         /**
-         * 处理onSuccess相关回调。
+         * Handle the onSuccess callback.
          */
         @Override
         public void onSuccess(String url) {
@@ -338,7 +338,7 @@ public class HttpUtils {
         }
 
         /**
-         * 处理taskNotify相关逻辑。
+         * Handle task notification.
          */
         @Override
         public void taskNotify() throws IOException {
