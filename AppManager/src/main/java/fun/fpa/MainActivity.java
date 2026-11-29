@@ -201,6 +201,42 @@ public class MainActivity extends AppCompatActivity {
         help.setText("Softrail diagnostics");
         binding.headPanel.addView(help);
         help.setOnClickListener(v -> showReadinessHelp());
+        android.widget.Button inspect = new android.widget.Button(this);
+        inspect.setText("Read-only file inspector");
+        binding.headPanel.addView(inspect);
+        inspect.setOnClickListener(v -> SystemFileSelector.selectFiles("Select a file for inspection", "*/*", file -> {
+            final android.net.Uri uri = file.getUri();
+            if (uri == null || !"content".equals(uri.getScheme())) {
+                Toast.makeText(this, "Guardrail: select a document using the file picker.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            inspect.setEnabled(false);
+            new Thread(() -> {
+                String result;
+                try (InputStream in = getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new java.io.IOException("Document unavailable");
+                    byte[] header = new byte[64];
+                    int count = 0;
+                    while (count < header.length) {
+                        int n = in.read(header, count, header.length - count);
+                        if (n <= 0) break;
+                        count += n;
+                    }
+                    StringBuilder hex = new StringBuilder();
+                    for (int i = 0; i < count; i++) hex.append(String.format(java.util.Locale.ROOT, "%02X ", header[i] & 255));
+                    boolean elf = count >= 4 && header[0] == 127 && header[1] == 'E' && header[2] == 'L' && header[3] == 'F';
+                    result = "Guardrail: read-only, maximum 64 bytes.\nSoftrail: " + (elf ? "ELF magic detected; full validation pending." : "ELF magic not detected.") + "\n\n" + hex;
+                } catch (Exception e) {
+                    result = "Softrail: unable to read selected document.";
+                }
+                final String report = result;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    inspect.setEnabled(true);
+                    new MaterialAlertDialogBuilder(this).setTitle("File header inspection").setMessage(report).setPositiveButton(android.R.string.ok, null).show();
+                });
+            }, "fpa-header-inspection").start();
+        }));
         TextView edition = new TextView(this);
         edition.setText("PAKMONO Edition | Authorized testing only");
         edition.setTextColor(Color.rgb(0, 180, 170));
