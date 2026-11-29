@@ -67,6 +67,11 @@ jobs:
           LD_LIBRARY_PATH="$SBT/lib64" "$SBT/zipalign" 2>&1 | head -3
           ls -l d8.jar apksigner.jar android.jar
 
+      - name: Guardrail JVM regression tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :AppManager:testDebugUnitTest -PfpaCmakeVersion=3.30.5 -Pandroid.suppressUnsupportedCompileSdk=36 --no-daemon --stacktrace
+
       - name: Build signed APK (built-in debug keystore)
         env:
           GRADLE_OPTS: -Xmx4g -Dfile.encoding=UTF-8
