@@ -198,7 +198,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         android.widget.Button help = new android.widget.Button(this);
-        help.setText("Help & readiness");
+        help.setText("Softrail diagnostics");
         binding.headPanel.addView(help);
         help.setOnClickListener(v -> showReadinessHelp());
         TextView edition = new TextView(this);
@@ -222,8 +222,8 @@ public class MainActivity extends AppCompatActivity {
             next = "Service connected. Review logs and use only authorized test applications.";
         }
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Help & readiness")
-                .setMessage(next + "\n\nUse the home screen to review installed test applications. Check logs when troubleshooting. Keep backups and verify APK signatures before installation.")
+                .setTitle("Softrail diagnostics")
+                .setMessage(next + "\n\nAdvisory only: check logs, keep backups and verify APK signatures before installation. Native analysis engines are not yet integrated. This dialog does not grant permissions or override security checks.")
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
