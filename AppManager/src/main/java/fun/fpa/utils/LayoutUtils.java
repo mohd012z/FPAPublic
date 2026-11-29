@@ -16,24 +16,24 @@ import android.view.Window;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * LayoutUtils 工具类，负责通用辅助逻辑。
+ * Layout and display utility methods.
  */
 public class LayoutUtils {
     /**
-     * 处理dip2px相关逻辑。
+     * Convert density-independent pixels to pixels.
      */
     public static int dip2px(Context context,float dip) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,dip,context.getResources().getDisplayMetrics());
     }
 
     /**
-     * 处理sp2px相关逻辑。
+     * Convert scale-independent pixels to pixels.
      */
     public static float sp2px(Context context,int sp) {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,sp,context.getResources().getDisplayMetrics());
     }
     /**
-     * 处理dip2sp相关逻辑。
+     * Convert density-independent units to scale-independent units.
      */
     public static int dip2sp(Context context, float dpValue) {
         final float scale = context.getResources().getDisplayMetrics().density /
@@ -42,20 +42,20 @@ public class LayoutUtils {
     }
 
     /**
-     * 获取ScreenWidth相关信息。
+     * Get screen width.
      */
     public static int getScreenWidth(Context context) {
         return context.getResources().getDisplayMetrics().widthPixels;
     }
 
     /**
-     * 获取ScreenHeight相关信息。
+     * Get screen height.
      */
     public static int getScreenHeight(Context context) {
         return context.getResources().getDisplayMetrics().heightPixels;
     }
     /**
-     * 获取ScreenHeightW相关信息。
+     * Get screen height using the window helper.
      */
     public static int getScreenHeightW(Window window) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -68,7 +68,7 @@ public class LayoutUtils {
         }
     }
     /**
-     * 查找ParentViewByClass相关内容。
+     * Find a parent view by class.
      */
     public static View findParentViewByClass(View root, Class<?> clz) {
         if (root == null || clz == null) return null;
@@ -82,7 +82,7 @@ public class LayoutUtils {
         return null;
     }
     /**
-     * 查找ViewByClass相关内容。
+     * Find a view by class.
      */
     public static View findViewByClass(View root, Class<?> clz, AtomicInteger skip) {
         if (root == null || clz == null) return null;
@@ -106,7 +106,7 @@ public class LayoutUtils {
         return null;
     }
     /**
-     * 判断InScreen相关状态。
+     * Check whether the view is on screen.
      */
     public static boolean isInScreen(View v) {
         Rect rect = new Rect();
